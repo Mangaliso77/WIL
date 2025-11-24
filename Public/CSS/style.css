@@ -1,0 +1,21 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f8f9fa;
+}
+
+.hero-section {
+  background-color: #e9ecef;
+}
+
+.card-title {
+  font-weight: 600;
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+}
+
+footer {
+  font-size: 0.9rem;
+  color: #6c757d;
+}

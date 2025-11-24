@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile | Nova-Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/Admin/CSS/style.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Nova-Portal</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/Admin/dashboard.html">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/Admin/uploads.html">Uploads</a></li>
+          <li class="nav-item"><a class="nav-link" href="/Admin/downloads.html">Downloads</a></li>
+          <li class="nav-item"><a class="nav-link" href="/Admin/resources.html">Resources</a></li>
+          <li class="nav-item"><a class="nav-link active" href="#">Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="/Admin/contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+    <h2>My Profile</h2>
+    <form id="profileForm" class="mt-4">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" id="profileUsername" class="form-control" readonly />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" id="profileEmail" class="form-control" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">New Password</label>
+        <input type="password" id="profilePassword" class="form-control" />
+      </div>
+      <button type="submit" class="btn btn-success">Update Profile</button>
+    </form>
+  </div>
+
+  <script>
+    const user = localStorage.getItem("loggedInUser");
+    if (!user) window.location.href = "/Public/login.html";
+
+    const profileForm = document.getElementById("profileForm");
+    const usernameField = document.getElementById("profileUsername");
+    const emailField = document.getElementById("profileEmail");
+    const passwordField = document.getElementById("profilePassword");
+
+    const request = indexedDB.open("CampusConnectDB", 1);
+    let db;
+
+    request.onsuccess = function (event) {
+      db = event.target.result;
+      const tx = db.transaction("users", "readonly");
+      const store = tx.objectStore("users");
+      const getReq = store.get(user);
+
+      getReq.onsuccess = () => {
+        const data = getReq.result;
+        if (data) {
+          usernameField.value = data.username;
+          emailField.value = data.email;
+        }
+      };
+    };
+
+    profileForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const tx = db.transaction("users", "readwrite");
+      const store = tx.objectStore("users");
+      const getReq = store.get(user);
+
+      getReq.onsuccess = () => {
+        const data = getReq.result;
+        data.email = emailField.value;
+        if (passwordField.value.trim()) {
+          data.password = passwordField.value.trim();
+        }
+        store.put(data);
+        alert("Profile updated successfully.");
+      };
+    });
+  </script>
+</body>
+</html>
